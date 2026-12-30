@@ -42,8 +42,8 @@ SITES = {
         worker="poymtech-free-courses", folder="poymtech-free-courses",
         name="POYMTECH Free Courses", kind="updates", theme="#072044",
         title_check="POYMTECH Free Courses",
-        update=dict(version="2026-12-29-18831", title="New free courses added",
-                    body="18,831 verified free courses are now listed. Open POYMTECH Free Courses to learn free.",
+        update=dict(version="2026-12-30-18834", title="New free courses added",
+                    body="3 new free WorldQuant University courses added (Linear Algebra, Statistics, Python) — 18,834 verified free courses now listed. Open POYMTECH Free Courses to learn free.",
                     url="/"),
         panel="Get a phone alert when new verified free courses are added. The website is updated daily.",
         cron="30 7 * * *",  # 08:30 Africa/Lagos, after the 08:00 daily update
@@ -263,8 +263,12 @@ def inject(html: str, site: dict, vapid: str) -> str:
     cfg = {"kind": site["kind"], "panel": site["panel"], "vapidPublicKey": vapid}
     snippet = ("<!-- POYMTECH phone notifications -->\n<script>window.__POYMTECH_PUSH__="
                + json.dumps(cfg) + ";</script>\n<script>" + CLIENT_JS + "</script>\n")
-    if "</body>" in html:
-        html = html.replace("</body>", snippet + "</body>", 1)
+    # Insert before the LAST </body>: pages contain "</body>" inside JS
+    # template strings, and replacing the first occurrence breaks their
+    # main script (Teachers/Converter outage found 30 Dec 2026).
+    i = html.rfind("</body>")
+    if i >= 0:
+        html = html[:i] + snippet + html[i:]
     else:
         html += snippet
     return html
@@ -367,8 +371,10 @@ async function serveSite(req, env, ctx, url) {{
     }} catch (e) {{}}
     if (!html && env.PUSH_KV) html = await env.PUSH_KV.get("free:content:index");
     if (!html) return new Response("POYMTECH Free Courses is updating. Please refresh in a minute.", {{status:503}});
-    if (!html.includes("ptPushBtn"))
-      html = html.includes("</body>") ? html.replace("</body>", INJECT + "</body>") : html + INJECT;
+    if (!html.includes("ptPushBtn")) {{
+      const i = html.lastIndexOf("</body>");
+      html = i >= 0 ? html.slice(0, i) + INJECT + html.slice(i) : html + INJECT;
+    }}
     return htmlResponse(html);
   }}
   const ctype = ASSET_TYPES[path];
@@ -400,7 +406,8 @@ async function serveSite(req, env, ctx, url) {{
     if (!html.includes("ptPushBtn")) {{
       if (!html.includes('rel="manifest"'))
         html = html.replace("</head>", '<link rel="manifest" href="/manifest.webmanifest">\\n</head>');
-      html = html.includes("</body>") ? html.replace("</body>", INJECT + "</body>") : html + INJECT;
+      const i = html.lastIndexOf("</body>");
+      html = i >= 0 ? html.slice(0, i) + INJECT + html.slice(i) : html + INJECT;
     }}
     return htmlResponse(html);
   }}
