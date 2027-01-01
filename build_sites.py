@@ -42,8 +42,8 @@ SITES = {
         worker="poymtech-free-courses", folder="poymtech-free-courses",
         name="POYMTECH Free Courses", kind="updates", theme="#072044",
         title_check="POYMTECH Free Courses",
-        update=dict(version="2026-12-31-18835", title="New free course added",
-                    body="1 new free PAHO/WHO course added (Building Trust and Responding to Vaccine Misinformation, free certificate) — 18,835 verified free courses now listed. Open POYMTECH Free Courses to learn free.",
+        update=dict(version="2027-01-01-18836", title="New free course added",
+                    body="1 new free ITU Academy course added (Data Governance for Inclusive Digital & AI Futures with UNDP and UNESCO, apply by 8 Jan 2027, free certificate for selected applicants) — 18,836 verified free courses now listed. Open POYMTECH Free Courses to learn free.",
                     url="/"),
         panel="Get a phone alert when new verified free courses are added. The website is updated daily.",
         cron="30 7 * * *",  # 08:30 Africa/Lagos, after the 08:00 daily update
